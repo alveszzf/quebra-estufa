@@ -398,7 +398,7 @@ function telaMes() {
     '<button class="icone" title="Atualizar" onclick="atualizar()">&#8635;</button></div>' +
     (estado.meses.length ? '<select onchange="trocarMes(this.value)">' + sel + '</select>' : ''));
   if (!estado.mes) {
-    conteudo('<div class="vazio">Nenhuma planilha enviada ainda.<br><br>Gere uma planilha no Quebra (ou abra uma e clique em <b>PDF</b>) para ela aparecer aqui.</div>');
+    conteudo('<div class="vazio">Nenhuma planilha enviada ainda.<br><br>Gere uma planilha no Quebra para ela aparecer aqui.</div>');
     return;
   }
   var p = partes(), r = p.resumo, h = '';
@@ -453,7 +453,7 @@ function telaDia(nome) {
   cabecalho('<button class="voltar" onclick="voltar()">&#8249; ' + esc(m ? nomeMes(m.mes) : 'Voltar') + '</button>' +
     '<h1>' + esc(titulo) + '</h1>' + (it && it.detalhe ? '<div class="sub">' + esc(it.detalhe) + '</div>' : ''));
   if (!it) {
-    conteudo('<div class="vazio">Os números deste dia ainda não foram enviados.<br><br>No Quebra, abra a planilha e clique em <b>PDF</b>.</div>' +
+    conteudo('<div class="vazio">Os números deste dia ainda não foram enviados.<br><br>No Quebra, abra a tela <b>Google Drive</b> e clique em <b>Enviar planilhas antigas</b>.</div>' +
       (pdf ? botaoPdf(nome, '') : ''));
     return;
   }
