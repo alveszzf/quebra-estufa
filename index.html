@@ -311,7 +311,8 @@ function telaFoto() {
   cabecalho('<button class="voltar" onclick="voltar()">&#8249; Fotos</button><h1>' + esc(x.titulo) + '</h1><div class="sub">' + esc(iso2br(x.data)) + ' · ' + esc(semana(iso2br(x.data))) + '</div>');
   conteudo('<img class="cheia" id="cheia" alt="' + esc(x.titulo) + '" src="data:image/jpeg;base64,' + esc(x.mini) + '"><div id="baixar" class="rodape">Carregando a foto inteira…</div>' +
     (x.obs ? '<h2>Observação</h2><div class="card">' + esc(x.obs) + '</div>' : '') +
-    '<div class="rodape">Enviada em ' + esc(x.enviado) + (x.quem ? ' por ' + esc(x.quem) : '') + '</div>');
+    '<div class="rodape">Enviada em ' + esc(x.enviado) + (x.quem ? ' por ' + esc(x.quem) : '') + '</div>' +
+    '<button class="btn claro" style="margin-top:20px" id="remover" onclick="removerFoto()">Remover foto</button>');
   google.script.run.withSuccessHandler(function (b64) {
     if (estado.foto !== x.chave || !document.getElementById('cheia')) return;
     var u = 'data:image/jpeg;base64,' + b64;
@@ -323,6 +324,24 @@ function telaFoto() {
     var d = document.getElementById('baixar');
     if (d && estado.foto === x.chave) d.textContent = 'Não foi possível carregar a foto inteira: ' + msgErro(e);
   }).obterFoto(f.mes, x.chave, estado.pin);
+}
+
+function removerFoto() {
+  var f = estado.fotos, x = f && f.fotos.filter(function (y) { return y.chave === estado.foto; })[0], b = document.getElementById('remover');
+  if (!x || !confirm('Remover a foto "' + x.titulo + '" de ' + iso2br(x.data) + '? Ela sai do app para todos.')) return;
+  b.disabled = true; b.textContent = 'Removendo…';
+  document.body.className = 'esperando';
+  google.script.run.withSuccessHandler(function () {
+    document.body.className = '';
+    f.fotos = f.fotos.filter(function (y) { return y.chave !== x.chave; });
+    estado.aviso = 'Foto removida: ' + x.titulo + ', ' + iso2br(x.data) + '.';
+    if (estado.foto === x.chave) { estado.foto = null; marcar(); }
+    if (estado.aba === 'fotos' && !estado.nova) render();
+  }).withFailureHandler(function (e) {
+    document.body.className = '';
+    b.disabled = false; b.textContent = 'Remover foto';
+    alert('Não foi possível remover: ' + msgErro(e));
+  }).removerFoto(f.mes, x.chave, estado.pin);
 }
 
 // ---- PDF
@@ -503,7 +522,7 @@ try {
     if (estado.aba === 'fotos' && !estado.fotos) carregarFotos(null);
   });
 } catch (x) {}
-Object.assign(window, { lembrar, lembrado, msgErro, esc, cor, pill, nomeMes, semana, iso2br, fmt, coluna, partes, cabecalho, conteudo, abas, render, marcar, irAba, telaPin, entrar, carregarFotos, telaFotos, reduzir, hojeIso, escolheu, telaNova, guardarCampos, erroNova, enviar, descartar, abrirFoto, telaFoto, botaoPdf, baixarPdf, blocoMedia, blocoIndicadores, blocoEstufas, telaMes, grafico, telaDia, cartao, abrirDia, voltar, carregar, trocarMes, atualizar, estado });
+Object.assign(window, { lembrar, lembrado, msgErro, esc, cor, pill, nomeMes, semana, iso2br, fmt, coluna, partes, cabecalho, conteudo, abas, render, marcar, irAba, telaPin, entrar, carregarFotos, telaFotos, reduzir, hojeIso, escolheu, telaNova, guardarCampos, erroNova, enviar, descartar, abrirFoto, telaFoto, removerFoto, botaoPdf, baixarPdf, blocoMedia, blocoIndicadores, blocoEstufas, telaMes, grafico, telaDia, cartao, abrirDia, voltar, carregar, trocarMes, atualizar, estado });
 render();
 if (estado.travado && lembrado('pin')) entrar(lembrado('pin'));
 }
@@ -522,7 +541,7 @@ var google = { script: {
     function R(ok, falha) { this.ok = ok; this.falha = falha; }
     R.prototype.withSuccessHandler = function (f) { return new R(f, this.falha); };
     R.prototype.withFailureHandler = function (f) { return new R(this.ok, f); };
-    ['obterInicio', 'obterPdf', 'enviarFoto', 'listarFotos', 'obterFoto'].forEach(function (n) {
+    ['obterInicio', 'obterPdf', 'enviarFoto', 'listarFotos', 'obterFoto', 'removerFoto'].forEach(function (n) {
       R.prototype[n] = function () {
         var eu = this;
         pedir(n, [].slice.call(arguments)).then(function (r) { if (eu.ok) eu.ok(r); }, function (e) { if (eu.falha) eu.falha(e); });
