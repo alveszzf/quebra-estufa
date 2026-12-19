@@ -188,6 +188,7 @@ function entrar(pin) {
     render();
   }).withFailureHandler(function (e) {
     document.body.className = '';
+    if (msgErro(e) === 'PIN incorreto') lembrar('pin', '');   // PIN trocado: não insiste com o antigo
     telaPin(msgErro(e));
   }).obterInicio(null, pin);
 }
