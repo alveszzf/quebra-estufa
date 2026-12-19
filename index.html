@@ -1,0 +1,549 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#EE322C">
+<title>Quebra De Cozimento</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icone-192.png">
+<link rel="apple-touch-icon" href="icone-192.png">
+<style>
+:root{--verm:#EE322C}
+*{box-sizing:border-box}
+body{margin:0;font-family:Roboto,'Segoe UI',Arial,sans-serif;background:#f3f3f4;color:#282828;-webkit-tap-highlight-color:transparent}
+header{background:var(--verm);color:#fff;padding:14px 16px 12px;position:sticky;top:0;z-index:5;box-shadow:0 2px 8px rgba(0,0,0,.18)}
+.linha{display:flex;align-items:center;justify-content:space-between;gap:10px}
+header h1{margin:0;font-size:18px;font-weight:600}
+header .sub{font-size:12px;opacity:.88;margin-top:3px}
+header select{margin-top:10px;width:100%;font-size:15px;padding:9px 10px;border-radius:9px;border:0;background:#fff;color:#282828}
+.icone{background:rgba(255,255,255,.18);border:0;color:#fff;font-size:18px;width:38px;height:38px;border-radius:50%;cursor:pointer;flex:none}
+.voltar{background:none;border:0;color:#fff;font-size:15px;padding:0 0 6px;cursor:pointer}
+main{padding:12px 12px 40px;max-width:720px;margin:0 auto}
+.card{border-radius:16px;padding:16px;margin-bottom:12px;box-shadow:0 1px 4px rgba(0,0,0,.1);background:#fff}
+.rot{font-size:12px;opacity:.8}
+.grande{font-size:34px;font-weight:700;margin-top:2px;letter-spacing:-.5px}
+.status{font-size:14px;font-weight:700;margin-top:2px}
+.comp{font-size:12px;margin-top:6px;opacity:.9}
+.tres{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px}
+.mini{background:#fff;border-radius:12px;padding:10px;box-shadow:0 1px 3px rgba(0,0,0,.08);min-width:0}
+.mini .rot{color:#6e6e6e;opacity:1;font-size:11px}
+.mini b{display:block;font-size:13px;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+h2{font-size:12px;margin:18px 4px 8px;color:#666;font-weight:700;text-transform:uppercase;letter-spacing:.5px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{background:#fff;border-radius:999px;padding:6px 6px 6px 12px;display:flex;align-items:center;gap:8px;font-size:13px;box-shadow:0 1px 3px rgba(0,0,0,.08)}
+.chip small{color:#777}
+.pill{display:inline-block;border-radius:999px;padding:3px 10px;font-weight:700;font-size:14px;white-space:nowrap}
+.lista{background:#fff;border-radius:14px;box-shadow:0 1px 3px rgba(0,0,0,.08);overflow:hidden}
+.item{display:flex;align-items:center;justify-content:space-between;padding:13px 14px;border-bottom:1px solid #eee;cursor:pointer}
+.item:last-child{border-bottom:0}
+.item:active{background:#fafafa}
+.item .dia{font-weight:600}
+.item .info{font-size:12px;color:#777;margin-top:2px}
+.item .dir{display:flex;align-items:center;gap:8px;color:#bbb}
+.alerta{background:#fff4e4;border-left:4px solid #e88c00;color:#7a4a00;border-radius:10px;padding:10px 12px;font-size:13px;margin-bottom:12px}
+.carro{background:#fff;border-radius:12px;padding:12px;margin-bottom:8px;box-shadow:0 1px 3px rgba(0,0,0,.08)}
+.carro.susp{border-left:4px solid #e88c00;background:#fffaf0}
+.carro.total{background:#fde3e2}
+.carro .topo{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.carro .prod{font-size:13px;margin:6px 0 8px}
+.carro .motivo{font-size:12px;color:#8a5200;margin-top:8px}
+.campos{display:grid;grid-template-columns:1fr 1fr;gap:5px 12px;font-size:12px}
+.campos span{color:#777;display:block;font-size:11px}
+.btn{display:block;text-align:center;background:var(--verm);color:#fff;text-decoration:none;border-radius:12px;padding:13px;font-weight:600;margin-bottom:12px}
+.btn.claro{background:#fff;color:var(--verm);box-shadow:0 1px 3px rgba(0,0,0,.08)}
+.grafico{background:#fff;border-radius:14px;padding:12px 10px 8px;box-shadow:0 1px 3px rgba(0,0,0,.08)}
+.barras{display:flex;align-items:flex-end;gap:4px;height:130px;position:relative}
+.faixa{position:absolute;left:0;right:0;background:rgba(0,176,80,.13);border-top:1px dashed #00b050;border-bottom:1px dashed #00b050}
+.barra{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;position:relative;z-index:1;min-width:0}
+.barra i{display:block;width:100%;max-width:26px;border-radius:4px 4px 0 0}
+.barra em{font-style:normal;font-size:9px;color:#555;margin-bottom:2px}
+.eixo{display:flex;gap:4px;margin-top:4px}
+.eixo small{flex:1;text-align:center;font-size:9px;color:#888;min-width:0;overflow:hidden}
+.legenda{font-size:11px;color:#00873d;text-align:right;margin-top:4px}
+.vazio{text-align:center;color:#777;padding:48px 16px;line-height:1.5}
+.rodape{text-align:center;color:#999;font-size:11px;margin-top:18px}
+.esperando main{opacity:.45;pointer-events:none}
+main{padding-bottom:96px}
+#abas{position:fixed;left:0;right:0;bottom:0;z-index:6;display:flex;background:#fff;border-top:1px solid #e2e2e2;padding-bottom:env(safe-area-inset-bottom)}
+#abas button{flex:1;background:none;border:0;padding:10px 0 11px;font-size:13px;font-family:inherit;color:#666;cursor:pointer}
+#abas button b{display:block;font-size:20px;line-height:24px;font-weight:400}
+#abas button.ativa{color:var(--verm);font-weight:700;box-shadow:inset 0 3px 0 var(--verm)}
+button.btn{width:100%;border:0;font-size:15px;font-family:inherit;cursor:pointer}
+label.btn{cursor:pointer}
+label.btn input{display:none}
+.btn[disabled]{opacity:.55}
+.fotos{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.foto{background:#fff;border:0;padding:0;border-radius:12px;overflow:hidden;box-shadow:0 1px 3px rgba(0,0,0,.1);text-align:left;font-family:inherit;color:inherit;cursor:pointer;min-width:0}
+.foto img{display:block;width:100%;height:130px;object-fit:cover;background:#ddd}
+.foto div{padding:8px 10px 10px;font-size:12px;color:#666}
+.foto b{display:block;font-size:13px;color:#282828;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.campo{display:block;margin-bottom:12px;font-size:13px;color:#555}
+.campo input,.campo textarea{display:block;width:100%;margin-top:4px;font-size:16px;font-family:inherit;padding:11px;border:1px solid #bbb;border-radius:10px;background:#fff;color:#282828}
+.previa{display:block;max-width:100%;max-height:60vh;margin:0 auto 12px;border-radius:12px}
+.cheia{display:block;width:100%;border-radius:12px;background:#ddd;min-height:120px}
+.ok{background:#e3f6ea;border-left:4px solid #00a04a;color:#00592a;border-radius:10px;padding:10px 12px;font-size:13px;margin-bottom:12px}
+</style></head>
+<body>
+<header id="cab"></header>
+<main id="conteudo"><div id="espera" style="padding:60px 20px;text-align:center;color:#666">Carregando...</div></main>
+<nav id="abas"></nav>
+<script>
+function iniciarApp(INICIO) {
+var estado = { aba: 'planilhas', meses: INICIO.meses || [], mes: INICIO.mes, dia: null, travado: !!INICIO.pin, pin: '',
+  fotos: null, foto: null, nova: null, aviso: '' };
+function lembrar(k, v) { try { localStorage.setItem('quebra_' + k, v); } catch (x) {} }
+function lembrado(k) { try { return localStorage.getItem('quebra_' + k) || ''; } catch (x) { return ''; } }
+function msgErro(e) { return String(e && e.message ? e.message : e).replace(/^(Error|Exception): /, ''); }
+var SEMANA = ['domingo', 'segunda-feira', 'terça-feira', 'quarta-feira', 'quinta-feira', 'sexta-feira', 'sábado'];
+var MESES = ['Janeiro', 'Fevereiro', 'Março', 'Abril', 'Maio', 'Junho', 'Julho', 'Agosto', 'Setembro', 'Outubro', 'Novembro', 'Dezembro'];
+
+function esc(s) {
+  return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+    return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+  });
+}
+function cor(c, padrao) { return /^#[0-9A-Fa-f]{6}$/.test(c || '') ? c : padrao; }
+function pill(texto, fundo, letra) {
+  return '<span class="pill" style="background:' + cor(fundo, '#ddd') + ';color:' + cor(letra, '#282828') + '">' + esc(texto) + '</span>';
+}
+function nomeMes(m) {
+  var p = String(m).split('-'), mm = parseInt(p[p.length - 2], 10), aa = p[p.length - 1];
+  return mm >= 1 && mm <= 12 ? MESES[mm - 1] + ' de ' + aa : m;
+}
+function semana(dataBr) {
+  var p = String(dataBr || '').split(' ')[0].split('/');
+  if (p.length < 3) return '';
+  var d = new Date(parseInt(p[2], 10), parseInt(p[1], 10) - 1, parseInt(p[0], 10));
+  return isNaN(d.getTime()) ? '' : SEMANA[d.getDay()];
+}
+function iso2br(s) { var p = String(s || '').split('-'); return p.length === 3 ? p[2] + '/' + p[1] + '/' + p[0] : ''; }
+function fmt(q) { return q == null ? '-' : q.toFixed(2).replace('.', ',') + '%'; }
+function coluna(it, nome) {
+  var n = nome.toLowerCase();
+  for (var i = 0; i < (it.colunas || []).length; i++) if (String(it.colunas[i]).toLowerCase() === n) return i;
+  return -1;
+}
+function partes() {
+  var m = estado.mes, r = null, dias = [];
+  if (!m) return { resumo: null, dias: [] };
+  for (var k in m.itens) {
+    var it = m.itens[k];
+    it._nome = k;
+    if (it.tipo === 'mes') r = it; else dias.push(it);
+  }
+  dias.sort(function (a, b) { return (a.data || '') < (b.data || '') ? 1 : -1; });
+  return { resumo: r, dias: dias };
+}
+
+function cabecalho(html) { document.getElementById('cab').innerHTML = html; }
+function conteudo(html) { document.getElementById('conteudo').innerHTML = html; window.scrollTo(0, 0); }
+
+function abas() {
+  var h = '';
+  if (!estado.travado) [['planilhas', '&#128202;', 'Planilhas'], ['fotos', '&#128247;', 'Fotos']].forEach(function (a) {
+    h += '<button class="' + (estado.aba === a[0] ? 'ativa' : '') + '" onclick="irAba(&quot;' + a[0] + '&quot;)"><b>' + a[1] + '</b>' + a[2] + '</button>';
+  });
+  document.getElementById('abas').innerHTML = h;
+}
+function render() {
+  abas();
+  if (estado.travado) telaPin('');
+  else if (estado.aba === 'fotos') { if (estado.nova) telaNova(); else if (estado.foto) telaFoto(); else telaFotos(); }
+  else if (estado.dia) telaDia(estado.dia); else telaMes();
+}
+function marcar() {
+  try { google.script.history.push({ aba: estado.aba, dia: estado.dia, foto: estado.foto }, null, estado.dia || estado.foto ? 'item' : estado.aba); } catch (x) {}
+}
+function irAba(a) {
+  if (estado.nova && estado.nova.enviando) return;
+  if (estado.nova && !confirm('Descartar a foto que ainda não foi enviada?')) return;
+  estado.aba = a; estado.dia = null; estado.foto = null; estado.nova = null; estado.aviso = '';
+  marcar();
+  render();
+  if (a === 'fotos' && !estado.fotos) carregarFotos(null);
+}
+
+// ---- PIN
+function telaPin(erro) {
+  cabecalho('<h1>Quebra De Cozimento</h1><div class="sub">Acesso dos funcionários</div>');
+  conteudo('<div class="card"><label class="campo">PIN de acesso<input id="pin" type="password" inputmode="numeric" autocomplete="off" onkeydown="if(event.key===&quot;Enter&quot;)entrar()"></label>' +
+    (erro ? '<div class="alerta">' + esc(erro) + '</div>' : '') + '<button class="btn" style="margin:0" onclick="entrar()">Entrar</button></div>');
+}
+function entrar(pin) {
+  pin = pin || document.getElementById('pin').value.trim();
+  if (!pin) return;
+  document.body.className = 'esperando';
+  google.script.run.withSuccessHandler(function (r) {
+    document.body.className = '';
+    estado.pin = pin; estado.travado = false; estado.meses = r.meses || []; estado.mes = r.mes;
+    lembrar('pin', pin);
+    render();
+  }).withFailureHandler(function (e) {
+    document.body.className = '';
+    telaPin(msgErro(e));
+  }).obterInicio(null, pin);
+}
+
+// ---- Fotos
+function carregarFotos(mes) {
+  document.body.className = 'esperando';
+  google.script.run.withSuccessHandler(function (r) {
+    document.body.className = '';
+    estado.fotos = r;
+    if (estado.aba === 'fotos' && !estado.nova && !estado.foto) render();
+  }).withFailureHandler(function (e) {
+    document.body.className = '';
+    alert('Não foi possível carregar as fotos: ' + msgErro(e));
+  }).listarFotos(mes, estado.pin);
+}
+function telaFotos() {
+  var f = estado.fotos, sel = '';
+  if (f) f.meses.forEach(function (m) { sel += '<option value="' + esc(m) + '"' + (m === f.mes ? ' selected' : '') + '>' + esc(nomeMes(m)) + '</option>'; });
+  cabecalho('<div class="linha"><div><h1>Fotos</h1><div class="sub">Planilhas feitas à mão</div></div>' +
+    '<button class="icone" title="Atualizar" onclick="carregarFotos(estado.fotos ? estado.fotos.mes : null)">&#8635;</button></div>' +
+    (sel ? '<select onchange="carregarFotos(this.value)">' + sel + '</select>' : ''));
+  var h = (estado.aviso ? '<div class="ok">' + esc(estado.aviso) + '</div>' : '') +
+    '<label class="btn">&#128247; Tirar foto<input type="file" accept="image/*" capture="environment" onchange="escolheu(this)"></label>' +
+    '<label class="btn claro">Escolher da galeria<input type="file" accept="image/*" onchange="escolheu(this)"></label>';
+  if (!f) h += '<div class="vazio">Carregando…</div>';
+  else if (!f.fotos.length) h += '<div class="vazio">Nenhuma foto enviada ainda.</div>';
+  else {
+    h += '<h2>Enviadas (' + f.fotos.length + ')</h2><div class="fotos">';
+    f.fotos.forEach(function (x, i) {
+      h += '<button class="foto" onclick="abrirFoto(' + i + ')"><img alt="" src="data:image/jpeg;base64,' + esc(x.mini) + '"><div><b>' + esc(x.titulo) + '</b>' +
+        esc(iso2br(x.data)) + (x.quem ? ' · ' + esc(x.quem) : '') + '</div></button>';
+    });
+    h += '</div>';
+  }
+  conteudo(h);
+}
+function reduzir(img, lado, q) {
+  var w = img.naturalWidth, a = img.naturalHeight, k = Math.min(1, lado / Math.max(w, a)), c = document.createElement('canvas');
+  c.width = Math.max(1, Math.round(w * k)); c.height = Math.max(1, Math.round(a * k));
+  var g = c.getContext('2d');
+  g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height);
+  g.drawImage(img, 0, 0, c.width, c.height);
+  return c.toDataURL('image/jpeg', q).split(',')[1] || '';
+}
+function hojeIso() {
+  var d = new Date();
+  return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2);
+}
+function escolheu(campo) {
+  var arq = campo.files && campo.files[0];
+  if (!arq) return;
+  document.body.className = 'esperando';
+  var url = URL.createObjectURL(arq), img = new Image();
+  img.onload = function () {
+    var ant = estado.nova || { titulo: lembrado('titulo'), data: hojeIso(), quem: lembrado('quem'), obs: '' };
+    ant.imagem = reduzir(img, 2200, 0.82);
+    ant.mini = reduzir(img, 240, 0.6);
+    ant.chave = (Date.now().toString(36) + Math.random().toString(36).slice(2) + '00000000').slice(0, 20);
+    URL.revokeObjectURL(url);
+    document.body.className = '';
+    estado.nova = ant; estado.aviso = '';
+    render();
+  };
+  img.onerror = function () {
+    document.body.className = '';
+    URL.revokeObjectURL(url);
+    alert('Não foi possível abrir essa imagem. Tente tirar a foto de novo.');
+  };
+  img.src = url;
+}
+function telaNova() {
+  var n = estado.nova, vistos = {}, op = '';
+  (estado.fotos ? estado.fotos.fotos : []).forEach(function (x) {
+    if (!vistos['_' + x.titulo]) { vistos['_' + x.titulo] = 1; op += '<option value="' + esc(x.titulo) + '">'; }
+  });
+  cabecalho('<button class="voltar" onclick="descartar()">&#8249; Cancelar</button><h1>Nova foto</h1><div class="sub">Confira se dá para ler antes de enviar</div>');
+  conteudo('<img class="previa" alt="Foto tirada" src="data:image/jpeg;base64,' + n.imagem + '">' +
+    '<label class="btn claro">Tirar outra<input type="file" accept="image/*" capture="environment" onchange="guardarCampos();escolheu(this)"></label>' +
+    '<label class="campo">Qual é a planilha?<input id="fTitulo" list="titulos" maxlength="60" value="' + esc(n.titulo) + '"></label><datalist id="titulos">' + op + '</datalist>' +
+    '<label class="campo">Data da planilha<input id="fData" type="date" value="' + esc(n.data) + '"></label>' +
+    '<label class="campo">Seu nome<input id="fQuem" maxlength="40" value="' + esc(n.quem) + '"></label>' +
+    '<label class="campo">Observação (opcional)<textarea id="fObs" rows="2" maxlength="300">' + esc(n.obs) + '</textarea></label>' +
+    '<div id="fErro"></div><button class="btn" id="fEnviar" onclick="enviar()">Enviar</button>');
+}
+function guardarCampos() {
+  var n = estado.nova;
+  n.titulo = document.getElementById('fTitulo').value.trim();
+  n.data = document.getElementById('fData').value;
+  n.quem = document.getElementById('fQuem').value.trim();
+  n.obs = document.getElementById('fObs').value.trim();
+}
+function erroNova(t) { document.getElementById('fErro').innerHTML = t ? '<div class="alerta">' + esc(t) + '</div>' : ''; }
+function enviar() {
+  guardarCampos();
+  var n = estado.nova, b = document.getElementById('fEnviar');
+  if (!n.titulo) { erroNova('Diga qual é a planilha.'); return; }
+  if (!n.data) { erroNova('Escolha a data da planilha.'); return; }
+  erroNova('');
+  b.disabled = true; b.textContent = 'Enviando…'; n.enviando = true;
+  document.body.className = 'esperando';
+  google.script.run.withSuccessHandler(function (r) {
+    document.body.className = '';
+    lembrar('titulo', n.titulo); lembrar('quem', n.quem);
+    estado.nova = null; estado.aviso = 'Foto enviada: ' + n.titulo + ', ' + iso2br(n.data) + '.';
+    render();
+    carregarFotos(r.mes);
+  }).withFailureHandler(function (e) {
+    document.body.className = ''; n.enviando = false;
+    b.disabled = false; b.textContent = 'Enviar de novo';
+    erroNova('Não foi enviada: ' + msgErro(e) + '. A foto continua aqui, tente de novo.');
+  }).enviarFoto({ chave: n.chave, titulo: n.titulo, data: n.data, quem: n.quem, obs: n.obs, imagem: n.imagem, mini: n.mini }, estado.pin);
+}
+function descartar() {
+  if (estado.nova && estado.nova.enviando) return;
+  if (!confirm('Descartar esta foto?')) return;
+  estado.nova = null;
+  render();
+}
+function abrirFoto(i) {
+  estado.foto = estado.fotos.fotos[i].chave; estado.aviso = '';
+  marcar();
+  render();
+}
+function telaFoto() {
+  var f = estado.fotos, x = f && f.fotos.filter(function (y) { return y.chave === estado.foto; })[0];
+  if (!x) { estado.foto = null; telaFotos(); return; }
+  cabecalho('<button class="voltar" onclick="voltar()">&#8249; Fotos</button><h1>' + esc(x.titulo) + '</h1><div class="sub">' + esc(iso2br(x.data)) + ' · ' + esc(semana(iso2br(x.data))) + '</div>');
+  conteudo('<img class="cheia" id="cheia" alt="' + esc(x.titulo) + '" src="data:image/jpeg;base64,' + esc(x.mini) + '"><div id="baixar" class="rodape">Carregando a foto inteira…</div>' +
+    (x.obs ? '<h2>Observação</h2><div class="card">' + esc(x.obs) + '</div>' : '') +
+    '<div class="rodape">Enviada em ' + esc(x.enviado) + (x.quem ? ' por ' + esc(x.quem) : '') + '</div>');
+  google.script.run.withSuccessHandler(function (b64) {
+    if (estado.foto !== x.chave || !document.getElementById('cheia')) return;
+    var u = 'data:image/jpeg;base64,' + b64;
+    document.getElementById('cheia').src = u;
+    var d = document.getElementById('baixar');
+    d.className = ''; d.style.marginTop = '12px';
+    d.innerHTML = '<a class="btn claro" download="' + esc(x.data + ' ' + x.titulo) + '.jpg" href="' + u + '">Baixar foto</a>';
+  }).withFailureHandler(function (e) {
+    var d = document.getElementById('baixar');
+    if (d && estado.foto === x.chave) d.textContent = 'Não foi possível carregar a foto inteira: ' + msgErro(e);
+  }).obterFoto(f.mes, x.chave, estado.pin);
+}
+
+// ---- PDF
+function botaoPdf(nome, classe) {
+  return '<button class="btn' + classe + '" onclick="baixarPdf(this, ' + esc(JSON.stringify(nome)) + ')">Baixar PDF</button>';
+}
+function baixarPdf(b, nome) {
+  b.disabled = true; b.textContent = 'Baixando…';
+  function pronto() { b.disabled = false; b.textContent = 'Baixar PDF'; }
+  google.script.run.withSuccessHandler(function (b64) {
+    pronto();
+    var bin = atob(b64), v = new Uint8Array(bin.length);
+    for (var i = 0; i < bin.length; i++) v[i] = bin.charCodeAt(i);
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([v], { type: 'application/pdf' }));
+    a.download = nome + '.pdf';
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function () { URL.revokeObjectURL(a.href); }, 60000);
+  }).withFailureHandler(function (e) {
+    pronto();
+    alert('Não foi possível baixar: ' + msgErro(e));
+  }).obterPdf(estado.mes.mes, nome, estado.pin);
+}
+
+function blocoMedia(it, rotulo) {
+  var md = it.media || {};
+  return '<div class="card" style="background:' + cor(md.cor, '#fff') + ';color:' + cor(md.letra, '#282828') + '">' +
+    '<div class="rot">' + esc(rotulo) + '</div>' +
+    '<div class="grande">' + esc(md.valor || '-') + '</div>' +
+    (md.status ? '<div class="status">' + esc(md.status) + '</div>' : '') +
+    (md.comparacao ? '<div class="comp">' + esc(md.comparacao) + '</div>' : '') + '</div>';
+}
+function blocoIndicadores(it) {
+  var ind = it.indicadores || [], h = '<div class="tres">';
+  for (var i = 0; i < 3 && i < ind.length; i++)
+    h += '<div class="mini"><div class="rot">' + esc(ind[i].titulo) + '</div><b>' + esc(ind[i].valor) + '</b></div>';
+  return h + '</div>';
+}
+function blocoEstufas(it) {
+  if (!it.estufas || !it.estufas.length) return '';
+  var h = '<h2>Por estufa</h2><div class="chips">';
+  it.estufas.forEach(function (e) {
+    h += '<div class="chip">Estufa ' + esc(e.codigo) + ' <small>' + esc(e.carrinhos) + (e.carrinhos == 1 ? ' carrinho' : ' carrinhos') + '</small>' + pill(e.valor, e.cor, e.letra) + '</div>';
+  });
+  return h + '</div>';
+}
+
+function telaMes() {
+  var sel = '';
+  estado.meses.forEach(function (m) {
+    sel += '<option value="' + esc(m) + '"' + (estado.mes && estado.mes.mes === m ? ' selected' : '') + '>' + esc(nomeMes(m)) + '</option>';
+  });
+  cabecalho('<div class="linha"><div><h1>Quebra De Cozimento</h1><div class="sub">Quebra das estufas</div></div>' +
+    '<button class="icone" title="Atualizar" onclick="atualizar()">&#8635;</button></div>' +
+    (estado.meses.length ? '<select onchange="trocarMes(this.value)">' + sel + '</select>' : ''));
+  if (!estado.mes) {
+    conteudo('<div class="vazio">Nenhuma planilha enviada ainda.<br><br>Gere uma planilha no Quebra (ou abra uma e clique em <b>PDF</b>) para ela aparecer aqui.</div>');
+    return;
+  }
+  var p = partes(), r = p.resumo, h = '';
+  if (r) {
+    h += blocoMedia(r, 'Média do mês') + blocoIndicadores(r);
+    if (r.alerta) h += '<div class="alerta">' + esc(r.alerta) + '</div>';
+    h += blocoEstufas(r) + grafico(r);
+    var cd = coluna(r, 'Data'), cp = coluna(r, 'Planilha'), cc = coluna(r, 'Carrinhos');
+    var linhas = (r.linhas || []).slice().reverse();
+    h += '<h2>Dias (' + linhas.length + ')</h2><div class="lista">';
+    linhas.forEach(function (l) {
+      var data = cd >= 0 ? l.c[cd] : '', nome = cp >= 0 ? l.c[cp] : '';
+      h += '<div class="item" onclick="abrirDia(' + esc(JSON.stringify(String(nome))) + ')"><div><div class="dia">' + esc(String(data).substring(0, 5)) + ' · ' + esc(semana(data)) + '</div>' +
+        '<div class="info">' + (cc >= 0 ? esc(l.c[cc]) + ' carrinhos' : esc(nome)) + '</div></div>' +
+        '<div class="dir">' + (l.q != null ? pill(fmt(l.q), l.cor, l.letra) : '') + '<span>&#8250;</span></div></div>';
+    });
+    h += '</div>';
+    if (r.gerado) h += '<div class="rodape">Resumo atualizado em ' + esc(r.gerado) + '</div>';
+  } else {
+    h += '<h2>Dias (' + p.dias.length + ')</h2><div class="lista">';
+    p.dias.forEach(function (d) {
+      var md = d.media || {};
+      h += '<div class="item" onclick="abrirDia(' + esc(JSON.stringify(d._nome)) + ')"><div><div class="dia">' + esc(iso2br(d.data).substring(0, 5)) + ' · ' + esc(semana(iso2br(d.data))) + '</div>' +
+        '<div class="info">' + esc(d.detalhe || '') + '</div></div><div class="dir">' + pill(md.valor || '-', md.cor, md.letra) + '<span>&#8250;</span></div></div>';
+    });
+    h += '</div>';
+  }
+  conteudo(h);
+}
+
+function grafico(r) {
+  var cd = coluna(r, 'Data'), linhas = (r.linhas || []).filter(function (l) { return l.q != null; });
+  if (!linhas.length) return '';
+  var topo = 15;
+  linhas.forEach(function (l) { if (l.q > topo) topo = Math.ceil(l.q / 5) * 5; });
+  var mn = r.metaMin, mx = r.metaMax, h = '<h2>Quebra por dia</h2><div class="grafico"><div class="barras">';
+  if (mn != null && mx != null)
+    h += '<div class="faixa" style="bottom:' + (mn / topo * 100) + '%;height:' + ((mx - mn) / topo * 100) + '%"></div>';
+  linhas.forEach(function (l) {
+    var alt = Math.max(2, Math.min(100, l.q / topo * 100));
+    h += '<div class="barra"><em>' + esc(l.q.toFixed(1).replace('.', ',')) + '</em><i style="height:' + alt + '%;background:' + cor(l.cor, '#999') + '"></i></div>';
+  });
+  h += '</div><div class="eixo">';
+  linhas.forEach(function (l) { h += '<small>' + esc(cd >= 0 ? String(l.c[cd]).substring(0, 5) : '') + '</small>'; });
+  h += '</div>' + (mn != null ? '<div class="legenda">meta ' + esc(String(mn).replace('.', ',')) + '–' + esc(String(mx).replace('.', ',')) + '%</div>' : '') + '</div>';
+  return h;
+}
+
+function telaDia(nome) {
+  var m = estado.mes, it = m && m.itens[nome], pdf = m && m.pdfs[nome];
+  var titulo = it && it.data ? iso2br(it.data) + ' · ' + semana(iso2br(it.data)) : nome;
+  cabecalho('<button class="voltar" onclick="voltar()">&#8249; ' + esc(m ? nomeMes(m.mes) : 'Voltar') + '</button>' +
+    '<h1>' + esc(titulo) + '</h1>' + (it && it.detalhe ? '<div class="sub">' + esc(it.detalhe) + '</div>' : ''));
+  if (!it) {
+    conteudo('<div class="vazio">Os números deste dia ainda não foram enviados.<br><br>No Quebra, abra a planilha e clique em <b>PDF</b>.</div>' +
+      (pdf ? botaoPdf(nome, '') : ''));
+    return;
+  }
+  var h = blocoMedia(it, 'Média de quebra') + blocoIndicadores(it);
+  if (it.alerta) h += '<div class="alerta">' + esc(it.alerta) + '</div>';
+  h += blocoEstufas(it);
+  if (pdf) h += '<h2>Arquivo</h2>' + botaoPdf(nome, ' claro');
+  var cProd = coluna(it, 'Produto'), cq = -1;
+  for (var i = 0; i < (it.colunas || []).length; i++) if (String(it.colunas[i]).indexOf('%') >= 0) cq = i;
+  var linhas = it.linhas || [];
+  h += '<h2>Carrinhos (' + linhas.length + ')</h2>';
+  linhas.forEach(function (l) { h += cartao(it, l, cProd, cq, false); });
+  if (it.total) h += cartao(it, it.total, cProd, cq, true);
+  conteudo(h);
+}
+
+function cartao(it, l, cProd, cq, total) {
+  var col = it.colunas || [], c = l.c || [];
+  var h = '<div class="carro' + (l.s ? ' susp' : '') + (total ? ' total' : '') + '"><div class="topo"><b>' +
+    (total ? esc(c[0] || 'Total') : esc(String(col[0] || '').replace(/^id /i, '')) + ' ' + esc(c[0])) + '</b>' +
+    (l.q != null ? pill(fmt(l.q), l.cor, l.letra) : (cq >= 0 && c[cq] ? pill(c[cq], l.cor, l.letra) : '')) + '</div>';
+  if (cProd >= 0 && c[cProd]) h += '<div class="prod">' + esc(c[cProd]) + '</div>';
+  h += '<div class="campos">';
+  for (var i = 1; i < col.length; i++) {
+    if (i === cProd || i === cq || c[i] == null || c[i] === '') continue;
+    h += '<div><span>' + esc(col[i]) + '</span>' + esc(c[i]) + '</div>';
+  }
+  h += '</div>';
+  if (l.s) h += '<div class="motivo">&#9888; ' + esc(l.s) + '</div>';
+  return h + '</div>';
+}
+
+function abrirDia(nome) {
+  estado.dia = nome;
+  marcar();
+  render();
+}
+function voltar() {
+  estado.dia = null; estado.foto = null;
+  marcar();
+  render();
+}
+function carregar(mes) {
+  document.body.className = 'esperando';
+  google.script.run.withSuccessHandler(function (r) {
+    document.body.className = '';
+    estado.meses = r.meses || [];
+    estado.mes = r.mes;
+    if (estado.dia && !(estado.mes && estado.mes.itens[estado.dia])) estado.dia = null;
+    render();
+  }).withFailureHandler(function (e) {
+    document.body.className = '';
+    alert('Não foi possível carregar: ' + msgErro(e));
+  }).obterInicio(mes, estado.pin);
+}
+function trocarMes(mes) { estado.dia = null; carregar(mes); }
+function atualizar() { carregar(estado.mes ? estado.mes.mes : null); }
+
+try {
+  google.script.history.setChangeHandler(function (e) {
+    if (estado.travado || estado.nova) return;   // não perde a foto que ainda não foi enviada
+    var st = e.state || {};
+    estado.aba = st.aba === 'fotos' ? 'fotos' : 'planilhas';
+    estado.dia = st.dia || null; estado.foto = st.foto || null; estado.aviso = '';
+    render();
+    if (estado.aba === 'fotos' && !estado.fotos) carregarFotos(null);
+  });
+} catch (x) {}
+Object.assign(window, { lembrar, lembrado, msgErro, esc, cor, pill, nomeMes, semana, iso2br, fmt, coluna, partes, cabecalho, conteudo, abas, render, marcar, irAba, telaPin, entrar, carregarFotos, telaFotos, reduzir, hojeIso, escolheu, telaNova, guardarCampos, erroNova, enviar, descartar, abrirFoto, telaFoto, botaoPdf, baixarPdf, blocoMedia, blocoIndicadores, blocoEstufas, telaMes, grafico, telaDia, cartao, abrirDia, voltar, carregar, trocarMes, atualizar, estado });
+render();
+if (estado.travado && lembrado('pin')) entrar(lembrado('pin'));
+}
+</script>
+<script>
+// Fala com o script do Google sem enviar a conta logada (credentials: 'omit')
+var API = 'https://script.google.com/macros/s/AKfycbzu2v92MD3BnIECKvb0KLpVR1MKMaAErnpM5qocXTexCkoyDmcV1-ezaOP1JJHjdKw7mw/exec';
+function pedir(f, a) {
+  return fetch(API, { method: 'POST', credentials: 'omit', body: JSON.stringify({ f: f, a: a || [] }) })
+    .then(function (r) { if (!r.ok) throw new Error('o Google respondeu com erro ' + r.status); return r.json(); },
+          function () { throw new Error('sem conexão com a internet'); })
+    .then(function (d) { if (d.erro) throw new Error(d.erro); return d.r; });
+}
+var google = { script: {
+  run: (function () {
+    function R(ok, falha) { this.ok = ok; this.falha = falha; }
+    R.prototype.withSuccessHandler = function (f) { return new R(f, this.falha); };
+    R.prototype.withFailureHandler = function (f) { return new R(this.ok, f); };
+    ['obterInicio', 'obterPdf', 'enviarFoto', 'listarFotos', 'obterFoto'].forEach(function (n) {
+      R.prototype[n] = function () {
+        var eu = this;
+        pedir(n, [].slice.call(arguments)).then(function (r) { if (eu.ok) eu.ok(r); }, function (e) { if (eu.falha) eu.falha(e); });
+      };
+    });
+    return new R();
+  })(),
+  history: {
+    push: function (s) { history.pushState(s, ''); },
+    setChangeHandler: function (f) { window.addEventListener('popstate', function (e) { f({ state: e.state }); }); }
+  }
+} };
+function comecar() {
+  document.getElementById('cab').innerHTML = '<h1>Quebra De Cozimento</h1><div class="sub">Quebra das estufas</div>';
+  var c = document.getElementById('conteudo');
+  c.innerHTML = '<div style="padding:60px 20px;text-align:center;color:#666">Carregando...</div>';
+  pedir('abrir').then(iniciarApp, function (e) {
+    c.innerHTML = '<div class="alerta"></div><button class="btn" onclick="comecar()">Tentar de novo</button>';
+    c.firstChild.textContent = 'Não foi possível carregar: ' + e.message;
+  });
+}
+comecar();
+</script>
+</body></html>
