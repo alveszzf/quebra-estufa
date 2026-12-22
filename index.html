@@ -426,6 +426,46 @@ function blocoSituacao(dias) {
   return '<h2>Como saíram os carrinhos (' + total + ')</h2><div class="card"><div class="sit">' + barra + '</div>' + lista + '</div>';
 }
 
+// Planilha faltando (mesma regra do programa: Processador.PlanilhasFaltando), dentro do mês mostrado
+function pascoa(ano) {
+  var a = ano % 19, b = Math.floor(ano / 100), c = ano % 100, d = Math.floor(b / 4), e = b % 4, f = Math.floor((b + 8) / 25), g = Math.floor((b - f + 1) / 3);
+  var h = (19 * a + b - d - g + 15) % 30, i = Math.floor(c / 4), k = c % 4, l = (32 + 2 * e + 2 * i - h - k) % 7, m = Math.floor((a + 11 * h + 22 * l) / 451);
+  var x = h + l - 7 * m + 114;
+  return new Date(ano, Math.floor(x / 31) - 1, x % 31 + 1);
+}
+function diaDeProducao(d) {
+  if (d.getDay() === 0 || d.getDay() === 6) return false;
+  if ([101, 421, 501, 907, 1012, 1102, 1115, 1120, 1225].indexOf((d.getMonth() + 1) * 100 + d.getDate()) >= 0) return false;
+  var p = pascoa(d.getFullYear());
+  return [-48, -47, -2, 60].every(function (n) { var q = new Date(p.getFullYear(), p.getMonth(), p.getDate() + n); return q.getTime() !== d.getTime(); });
+}
+function isoDe(d) { return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); }
+function blocoFalta(dias) {
+  var pm = String(estado.mes.mes).split('-'), mes = Number(pm[1]) - 1, ano = Number(pm[2]);
+  if (!(mes >= 0 && ano > 2000)) return '';
+  var tem = {}, lista = [];
+  dias.forEach(function (d) { if (d.data) tem[String(d.data).substring(0, 10)] = true; });
+  var datas = Object.keys(tem).sort();
+  if (!datas.length) return '';
+  var agora = new Date(), hoje = new Date(agora.getFullYear(), agora.getMonth(), agora.getDate());
+  var fim = new Date(ano, mes + 1, 1);
+  // mês anterior ao primeiro enviado: começa na primeira planilha; senão, no dia 1
+  var inicio = estado.meses.indexOf(estado.mes.mes) < estado.meses.length - 1 ? new Date(ano, mes, 1) : new Date(datas[0] + 'T00:00:00');
+  // buraco de 1 ou 2 dias úteis com planilha depois (3 ou mais seguidos = parada planejada) e o último dia útil antes de hoje
+  var util = new Date(hoje.getFullYear(), hoje.getMonth(), hoje.getDate() - 1), seguidos = [];
+  while (util > inicio && !diaDeProducao(util)) util = new Date(util.getFullYear(), util.getMonth(), util.getDate() - 1);
+  for (var d = inicio; d < fim && d < hoje; d = new Date(d.getFullYear(), d.getMonth(), d.getDate() + 1)) {
+    if (!diaDeProducao(d)) continue;
+    if (!tem[isoDe(d)]) { seguidos.push(d); continue; }
+    if (seguidos.length <= 2) lista = lista.concat(seguidos.map(isoDe));
+    seguidos = [];
+  }
+  if (seguidos.some(function (x) { return x.getTime() === util.getTime(); })) lista.push(isoDe(util));
+  if (!lista.length) return '';
+  var nomes = lista.map(function (k) { var b = iso2br(k); return b.substring(0, 5) + ' (' + semana(b).toLowerCase().split('-')[0] + ')'; });
+  return '<div class="alerta">&#9888; ' + (lista.length === 1 ? 'Falta a planilha de ' + nomes[0] : 'Faltam ' + lista.length + ' planilhas: ' + nomes.join(', ')) + '</div>';
+}
+
 function telaMes() {
   var sel = '';
   estado.meses.forEach(function (m) {
@@ -438,7 +478,7 @@ function telaMes() {
     conteudo('<div class="vazio">Nenhuma planilha enviada ainda.<br><br>Gere uma planilha no Quebra para ela aparecer aqui.</div>');
     return;
   }
-  var p = partes(), r = p.resumo, h = '';
+  var p = partes(), r = p.resumo, h = blocoFalta(p.dias);
   if (r) {
     h += blocoMedia(r, 'Média do mês') + blocoIndicadores(r);
     if (r.alerta) h += '<div class="alerta">' + esc(r.alerta) + '</div>';
@@ -560,7 +600,7 @@ try {
     if (estado.aba === 'fotos' && !estado.fotos) carregarFotos(null);
   });
 } catch (x) {}
-Object.assign(window, { lembrar, lembrado, msgErro, esc, cor, pill, nomeMes, semana, iso2br, fmt, coluna, partes, cabecalho, conteudo, abas, render, marcar, irAba, telaPin, entrar, carregarFotos, telaFotos, reduzir, hojeIso, escolheu, telaNova, guardarCampos, erroNova, enviar, descartar, abrirFoto, telaFoto, removerFoto, botaoPdf, baixarPdf, blocoMedia, blocoIndicadores, blocoEstufas, situacao, blocoSituacao, telaMes, grafico, telaDia, cartao, abrirDia, voltar, carregar, trocarMes, atualizar, estado });
+Object.assign(window, { lembrar, lembrado, msgErro, esc, cor, pill, nomeMes, semana, iso2br, fmt, coluna, partes, cabecalho, conteudo, abas, render, marcar, irAba, telaPin, entrar, carregarFotos, telaFotos, reduzir, hojeIso, escolheu, telaNova, guardarCampos, erroNova, enviar, descartar, abrirFoto, telaFoto, removerFoto, botaoPdf, baixarPdf, blocoMedia, blocoIndicadores, blocoEstufas, situacao, blocoSituacao, pascoa, diaDeProducao, isoDe, blocoFalta, telaMes, grafico, telaDia, cartao, abrirDia, voltar, carregar, trocarMes, atualizar, estado });
 render();
 if (estado.travado && lembrado('pin')) entrar(lembrado('pin'));
 }
