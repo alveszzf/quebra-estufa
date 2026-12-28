@@ -140,7 +140,29 @@ function partes() {
     if (it.tipo === 'mes') r = it; else dias.push(it);
   }
   dias.sort(function (a, b) { return (a.data || '') < (b.data || '') ? 1 : -1; });
-  return { resumo: r, dias: dias };
+  return { resumo: completar(r, dias), dias: dias };
+}
+// O resumo do mês pode chegar depois da planilha: os dias que ele ainda não tem entram na lista assim mesmo
+function completar(r, dias) {
+  if (!r) return r;
+  var cd = coluna(r, 'Data'), cp = coluna(r, 'Planilha'), cc = coluna(r, 'Carrinhos');
+  if (cd < 0 || cp < 0) return r;
+  var tem = {}, novos = [], n = {};
+  (r.linhas || []).forEach(function (l) { tem[String(l.c[cp])] = true; });
+  dias.forEach(function (d) {
+    if (tem[d._nome] || !d.data) return;
+    var md = d.media || {}, c = (r.colunas || []).map(function () { return ''; });
+    c[cd] = iso2br(d.data); c[cp] = d._nome; if (cc >= 0) c[cc] = String((d.linhas || []).length);
+    novos.push({ c: c, q: md.q == null ? null : md.q, cor: md.cor, letra: md.letra });
+  });
+  if (!novos.length) return r;
+  function ordem(l) { return String(l.c[cd]).split('/').reverse().join(''); }
+  function porData(a, b) { return ordem(a) < ordem(b) ? -1 : ordem(a) > ordem(b) ? 1 : 0; }
+  for (var k in r) n[k] = r[k];
+  novos.sort(porData);
+  n.linhas = (r.linhas || []).concat(novos).sort(porData);
+  n.atrasado = novos.map(function (l) { return l.c[cd].substring(0, 5); }).join(', ');
+  return n;
 }
 
 function cabecalho(html) { document.getElementById('cab').innerHTML = html; }
@@ -481,6 +503,7 @@ function telaMes() {
   var p = partes(), r = p.resumo, h = blocoFalta(p.dias);
   if (r) {
     h += blocoMedia(r, 'Média do mês') + blocoIndicadores(r);
+    if (r.atrasado) h += '<div class="alerta">A média e os pesos do mês ainda não incluem ' + esc(r.atrasado) + '.</div>';
     if (r.alerta) h += '<div class="alerta">' + esc(r.alerta) + '</div>';
     h += blocoSituacao(p.dias) + blocoEstufas(r) + grafico(r);
     var cd = coluna(r, 'Data'), cp = coluna(r, 'Planilha'), cc = coluna(r, 'Carrinhos');
@@ -600,7 +623,7 @@ try {
     if (estado.aba === 'fotos' && !estado.fotos) carregarFotos(null);
   });
 } catch (x) {}
-Object.assign(window, { lembrar, lembrado, msgErro, esc, cor, pill, nomeMes, semana, iso2br, fmt, coluna, partes, cabecalho, conteudo, abas, render, marcar, irAba, telaPin, entrar, carregarFotos, telaFotos, reduzir, hojeIso, escolheu, telaNova, guardarCampos, erroNova, enviar, descartar, abrirFoto, telaFoto, removerFoto, botaoPdf, baixarPdf, blocoMedia, blocoIndicadores, blocoEstufas, situacao, blocoSituacao, pascoa, diaDeProducao, isoDe, blocoFalta, telaMes, grafico, telaDia, cartao, abrirDia, voltar, carregar, trocarMes, atualizar, estado });
+Object.assign(window, { lembrar, lembrado, msgErro, esc, cor, pill, nomeMes, semana, iso2br, fmt, coluna, partes, completar, cabecalho, conteudo, abas, render, marcar, irAba, telaPin, entrar, carregarFotos, telaFotos, reduzir, hojeIso, escolheu, telaNova, guardarCampos, erroNova, enviar, descartar, abrirFoto, telaFoto, removerFoto, botaoPdf, baixarPdf, blocoMedia, blocoIndicadores, blocoEstufas, situacao, blocoSituacao, pascoa, diaDeProducao, isoDe, blocoFalta, telaMes, grafico, telaDia, cartao, abrirDia, voltar, carregar, trocarMes, atualizar, estado });
 render();
 if (estado.travado && lembrado('pin')) entrar(lembrado('pin'));
 }
