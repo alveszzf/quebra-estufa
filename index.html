@@ -457,7 +457,7 @@ function pascoa(ano) {
 }
 function diaDeProducao(d) {
   if (d.getDay() === 0 || d.getDay() === 6) return false;
-  if ([101, 421, 501, 907, 1012, 1102, 1115, 1120, 1225].indexOf((d.getMonth() + 1) * 100 + d.getDate()) >= 0) return false;
+  if ([101, 421, 501, 907, 1012, 1102, 1115, 1120, 1224, 1225, 1231].indexOf((d.getMonth() + 1) * 100 + d.getDate()) >= 0) return false;
   var p = pascoa(d.getFullYear());
   return [-48, -47, -2, 60].every(function (n) { var q = new Date(p.getFullYear(), p.getMonth(), p.getDate() + n); return q.getTime() !== d.getTime(); });
 }
